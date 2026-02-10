@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #FFE5E5 0%, #FFD1DC 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .heart {
+            position: fixed;
+            font-size: 20px;
+            color: rgba(255, 182, 193, 0.15);
+            animation: float linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(110vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.15;
+            }
+            90% {
+                opacity: 0.15;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #FF1493;
+            margin-bottom: 50px;
+            line-height: 1.4;
+            padding: 0 10px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            min-height: 100px;
+            position: relative;
+        }
+
+        button {
+            border: none;
+            border-radius: 35px;
+            cursor: pointer;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        #yesBtn {
+            padding: 25px 70px;
+            font-size: 1.8rem;
+            background: #28a745;
+            color: white;
+            box-shadow: 0 6px 25px rgba(40, 167, 69, 0.6);
+            position: relative;
+            z-index: 2;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.8);
+        }
+
+        #yesBtn:active {
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background: #dc3545;
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.5);
+            position: fixed;
+            transition: all 0.05s ease-out;
+            z-index: 3;
+        }
+
+        /* Thought bubble styles */
+        .thought-bubble {
+            position: fixed;
+            background: white;
+            padding: 20px 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            display: none;
+            max-width: 300px;
+            text-align: center;
+        }
+
+        .thought-bubble.active {
+            display: block;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .thought-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 30px;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .thought-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -35px;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .thought-bubble h3 {
+            color: #FF1493;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .thought-bubble img {
+            max-width: 200px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .thought-bubble p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* Success page styles */
+        .success-content {
+            display: none;
+        }
+
+        .success-content.active {
+            display: block;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-content h1 {
+            font-size: 3rem;
+            color: #FF1493;
+            margin-bottom: 30px;
+            animation: bounce 0.8s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-content img {
+            max-width: 450px;
+            width: 100%;
+            border-radius: 20px;
+            margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .love-message {
+            font-size: 1.4rem;
+            color: #FF1493;
+            line-height: 1.8;
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 40px;
+            }
+
+            #yesBtn {
+                padding: 20px 55px;
+                font-size: 1.5rem;
+            }
+
+            #noBtn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+
+            .success-content h1 {
+                font-size: 2.2rem;
+            }
+
+            .success-content img {
+                max-width: 100%;
+            }
+
+            .love-message {
+                font-size: 1.1rem;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            #yesBtn {
+                padding: 18px 45px;
+                font-size: 1.3rem;
+            }
+
+            #noBtn {
+                padding: 10px 25px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts background -->
+    <div class="heart" style="left: 5%; animation-duration: 15s; animation-delay: 0s;">💗</div>
+    <div class="heart" style="left: 12%; animation-duration: 18s; animation-delay: 2s;">💖</div>
+    <div class="heart" style="left: 18%; animation-duration: 20s; animation-delay: 4s;">💗</div>
+    <div class="heart" style="left: 25%; animation-duration: 16s; animation-delay: 1s;">💕</div>
+    <div class="heart" style="left: 32%; animation-duration: 19s; animation-delay: 3s;">💖</div>
+    <div class="heart" style="left: 38%; animation-duration: 17s; animation-delay: 5s;">💗</div>
+    <div class="heart" style="left: 45%; animation-duration: 21s; animation-delay: 2s;">💕</div>
+    <div class="heart" style="left: 52%; animation-duration: 16s; animation-delay: 6s;">💖</div>
+    <div class="heart" style="left: 58%; animation-duration: 18s; animation-delay: 4s;">💗</div>
+    <div class="heart" style="left: 65%; animation-duration: 22s; animation-delay: 7s;">💕</div>
+    <div class="heart" style="left: 72%; animation-duration: 17s; animation-delay: 1s;">💖</div>
+    <div class="heart" style="left: 78%; animation-duration: 19s; animation-delay: 5s;">💗</div>
+    <div class="heart" style="left: 85%; animation-duration: 20s; animation-delay: 3s;">💕</div>
+    <div class="heart" style="left: 92%; animation-duration: 16s; animation-delay: 6s;">💖</div>
+    <div class="heart" style="left: 8%; animation-duration: 18s; animation-delay: 8s;">💗</div>
+    <div class="heart" style="left: 15%; animation-duration: 21s; animation-delay: 9s;">💕</div>
+    <div class="heart" style="left: 22%; animation-duration: 17s; animation-delay: 10s;">💖</div>
+    <div class="heart" style="left: 28%; animation-duration: 19s; animation-delay: 11s;">💗</div>
+    <div class="heart" style="left: 35%; animation-duration: 20s; animation-delay: 12s;">💕</div>
+    <div class="heart" style="left: 42%; animation-duration: 18s; animation-delay: 13s;">💖</div>
+    <div class="heart" style="left: 48%; animation-duration: 16s; animation-delay: 14s;">💗</div>
+    <div class="heart" style="left: 55%; animation-duration: 22s; animation-delay: 0.5s;">💕</div>
+    <div class="heart" style="left: 62%; animation-duration: 17s; animation-delay: 2.5s;">💖</div>
+    <div class="heart" style="left: 68%; animation-duration: 19s; animation-delay: 4.5s;">💗</div>
+    <div class="heart" style="left: 75%; animation-duration: 21s; animation-delay: 6.5s;">💕</div>
+    <div class="heart" style="left: 82%; animation-duration: 16s; animation-delay: 8.5s;">💖</div>
+    <div class="heart" style="left: 88%; animation-duration: 18s; animation-delay: 10.5s;">💗</div>
+    <div class="heart" style="left: 95%; animation-duration: 20s; animation-delay: 12.5s;">💕</div>
+
+    <div class="container">
+        <!-- Thought Bubbles -->
+        <div class="thought-bubble" id="thoughtBubble1">
+            <h3>Psych! 😜</h3>
+            <!-- 🎯 ADD YOUR PLAYFUL GIF HERE 🎯 -->
+            <img src="https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif" 
+                 alt="Psych GIF"
+                 onerror="this.style.display='none'">
+            <!-- 🎯 END GIF SECTION 🎯 -->
+        </div>
+
+        <div class="thought-bubble" id="thoughtBubble2">
+            <h3>Aww, am I that bad? 🥺</h3>
+            <!-- 🎯 ADD YOUR SAD/PLEADING GIF HERE 🎯 -->
+            <img src="https://media.giphy.com/media/L95W4wv8nnb9K/giphy.gif" 
+                 alt="Sad GIF"
+                 onerror="this.style.display='none'">
+            <!-- 🎯 END GIF SECTION 🎯 -->
+        </div>
+
+        <!-- Initial Question Page -->
+        <div id="questionPage">
+            <h1 id="questionText">Will you be my Valentine this year? 💖</h1>
+            <div class="button-container">
+                <button id="yesBtn" onclick="handleYes()">YES! 💕</button>
+                <button id="noBtn">No 😞</button>
+            </div>
+        </div>
+
+        <!-- Success Page (hidden initially) -->
+        <div class="success-content" id="successPage">
+            <h1>YAYYY! ❤️ I knew it!</h1>
+            
+            <!-- 🎯 ADD YOUR CELEBRATION GIF HERE 🎯 -->
+            <!-- Replace the src URL below with your own celebration/romantic GIF -->
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTBkNzVxbWJiYzZ5dGJ5dGJ5dGJ5dGJ5dGJ5dGJ5dGJ5dGJ5dGJ5ZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oz8xIsloV7zOoTldK/giphy.gif" 
+                 alt="Celebration GIF"
+                 onerror="this.style.display='none'">
+            <!-- 🎯 END GIF SECTION 🎯 -->
+            
+            <!-- 🎯 EDIT YOUR LOVE MESSAGE HERE 🎯 -->
+            <div class="love-message">
+                You just made me the happiest person alive! 💖<br>
+                I can't wait to spend this Valentine's Day with you!<br>
+                Get ready for lots of love, chocolates, and cuddles! 🍫🤗<br>
+                You're stuck with me now! 😘
+            </div>
+            <!-- 🎯 END MESSAGE SECTION 🎯 -->
+        </div>
+
+        <!-- No Page (hidden initially) -->
+        <div class="success-content" id="noPage">
+            <h1>Really? 😢💔</h1>
+            
+            <!-- 🎯 ADD YOUR SAD/DISAPPOINTED GIF HERE 🎯 -->
+            <!-- Replace the src URL below with your own sad/disappointed GIF -->
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/L95W4wv8nnb9K/giphy.gif" 
+                 alt="Sad GIF"
+                 onerror="this.style.display='none'">
+            <!-- 🎯 END GIF SECTION 🎯 -->
+            
+            <!-- 🎯 EDIT YOUR DISAPPOINTED MESSAGE HERE 🎯 -->
+            <div class="love-message">
+                You actually said no... 💔<br>
+                My heart is broken! 😭<br>
+                But I still love you anyway! ❤️
+            </div>
+            <!-- 🎯 END MESSAGE SECTION 🎯 -->
+        </div>
+    </div>
+
+    <script>
+        // Get button elements
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionPage = document.getElementById('questionPage');
+        const successPage = document.getElementById('successPage');
+
+        // Track if game is still active
+        let gameActive = true;
+        
+        // Track cursor position
+        let cursorX = 0;
+        let cursorY = 0;
+        
+        // Track hover count
+        let hoverCount = 0;
+
+        // Update cursor position on mouse move
+        document.addEventListener('mousemove', function(e) {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+        });
+
+        // Function to get random position FAR from cursor
+        function getRandomPositionAwayFromCursor() {
+            const padding = 20; // Keep button away from edges
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            
+            // Get viewport dimensions
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+            
+            // Get YES button position to avoid overlap
+            const yesBtnRect = yesBtn.getBoundingClientRect();
+            const minDistanceFromYes = 200; // Minimum distance from YES button
+            const minDistanceFromCursor = 300; // Minimum distance from cursor (VERY FAR!)
+            
+            let newX, newY;
+            let attempts = 0;
+            const maxAttempts = 150;
+            
+            // Keep trying to find a valid position FAR from cursor
+            do {
+                newX = Math.random() * (maxX - padding) + padding;
+                newY = Math.random() * (maxY - padding) + padding;
+                
+                // Calculate distance from cursor
+                const centerX = newX + btnWidth / 2;
+                const centerY = newY + btnHeight / 2;
+                
+                const distanceFromCursor = Math.sqrt(
+                    Math.pow(centerX - cursorX, 2) + 
+                    Math.pow(centerY - cursorY, 2)
+                );
+                
+                // Calculate distance from YES button
+                const yesCenterX = yesBtnRect.left + yesBtnRect.width / 2;
+                const yesCenterY = yesBtnRect.top + yesBtnRect.height / 2;
+                
+                const distanceFromYes = Math.sqrt(
+                    Math.pow(centerX - yesCenterX, 2) + 
+                    Math.pow(centerY - yesCenterY, 2)
+                );
+                
+                attempts++;
+                
+                // Valid position found: far from both cursor and YES button
+                if (distanceFromCursor > minDistanceFromCursor && distanceFromYes > minDistanceFromYes) {
+                    break;
+                }
+                
+            } while (attempts < maxAttempts);
+            
+            return { x: newX, y: newY };
+        }
+
+        // Function to move NO button swiftly away from cursor
+        function moveNoButton() {
+            if (!gameActive) return;
+            
+            const position = getRandomPositionAwayFromCursor();
+            noBtn.style.left = position.x + 'px';
+            noBtn.style.top = position.y + 'px';
+        }
+
+        // Function to show thought bubble
+        function showThoughtBubble(bubbleId) {
+            const bubble = document.getElementById(bubbleId);
+            const noBtnRect = noBtn.getBoundingClientRect();
+            
+            // Position bubble above the NO button
+            bubble.style.left = (noBtnRect.left - 50) + 'px';
+            bubble.style.top = (noBtnRect.top - 150) + 'px';
+            
+            // Show bubble
+            bubble.classList.add('active');
+            
+            // Hide bubble after 2 seconds
+            setTimeout(function() {
+                bubble.classList.remove('active');
+            }, 2000);
+        }
+
+        // Move NO button ONLY when cursor hovers over it (desktop)
+        noBtn.addEventListener('mouseenter', function() {
+            if (gameActive) {
+                hoverCount++;
+                
+                // Show thought bubble based on hover count
+                if (hoverCount === 1) {
+                    showThoughtBubble('thoughtBubble1');
+                } else if (hoverCount === 4) {
+                    showThoughtBubble('thoughtBubble2');
+                }
+                
+                moveNoButton();
+            }
+        });
+
+        // Move NO button on touch start (mobile)
+        noBtn.addEventListener('touchstart', function(e) {
+            if (gameActive) {
+                e.preventDefault();
+                // For mobile, use touch position
+                cursorX = e.touches[0].clientX;
+                cursorY = e.touches[0].clientY;
+                moveNoButton();
+            }
+        });
+
+        // If someone actually manages to click the NO button
+        noBtn.addEventListener('click', function(e) {
+            if (gameActive) {
+                e.preventDefault();
+                
+                // Stop the game
+                gameActive = false;
+                
+                // Hide question page
+                questionPage.style.display = 'none';
+                
+                // Show disappointed page
+                document.getElementById('noPage').classList.add('active');
+            }
+        });
+
+        // Handle YES button click
+        function handleYes() {
+            // Stop the game
+            gameActive = false;
+            
+            // Hide question page
+            questionPage.style.display = 'none';
+            
+            // Show success page
+            successPage.classList.add('active');
+        }
+
+        // Initialize NO button position on page load
+        window.addEventListener('load', function() {
+            // Set initial position beside the YES button
+            const yesBtnRect = yesBtn.getBoundingClientRect();
+            const noBtnHeight = noBtn.offsetHeight;
+            
+            // Position NO button to the right of YES button with some gap
+            const gap = 30;
+            noBtn.style.left = (yesBtnRect.right + gap) + 'px';
+            
+            // Align vertically using center lines
+            const yesCenterY = yesBtnRect.top + (yesBtnRect.height / 2);
+            const noCenterY = yesCenterY - (noBtnHeight / 2);
+            noBtn.style.top = noCenterY + 'px';
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (gameActive && questionPage.style.display !== 'none') {
+                const yesBtnRect = yesBtn.getBoundingClientRect();
+                const noBtnHeight = noBtn.offsetHeight;
+                const gap = 30;
+                
+                noBtn.style.left = (yesBtnRect.right + gap) + 'px';
+                
+                // Align vertically using center lines
+                const yesCenterY = yesBtnRect.top + (yesBtnRect.height / 2);
+                const noCenterY = yesCenterY - (noBtnHeight / 2);
+                noBtn.style.top = noCenterY + 'px';
+            }
+        });
+    </script>
+</body>
+</html>
